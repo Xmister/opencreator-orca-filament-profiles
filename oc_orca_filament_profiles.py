@@ -54,7 +54,16 @@ class OrcaFilamentProfiles:
         material = lane.get("material")
         if not isinstance(material, str):
             return payload
-        filament_id = self.filament_ids.get(material_key(material))
+        key = material_key(material)
+        if not key:
+            return payload
+        # "eSUN PLA+" wins over plain "PLA+", which covers every other brand.
+        vendor = lane.get("vendor_name")
+        filament_id = None
+        if isinstance(vendor, str) and vendor.strip():
+            filament_id = self.filament_ids.get(material_key(vendor + " " + material))
+        if filament_id is None:
+            filament_id = self.filament_ids.get(key)
         if filament_id is None:
             return payload
         return dict(payload, value=dict(lane, filament_id=filament_id))

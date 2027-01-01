@@ -36,6 +36,17 @@ that material label. Case, spaces, hyphens, and underscores are normalized, so
 `TPU-90A` and `tpu_90a` match the same entry. An empty mapping leaves Orca's
 normal selection in place.
 
+To use a different preset for one brand, put the brand set in AFC before the
+material. A brand entry takes precedence over the plain material entry:
+
+```ini
+[oc_orca_filament_profiles]
+filament_ids:
+    PLA+: OFDSrzZ8
+    eSUN PLA+: OFqINlYj
+    SUNLU PLA-SILK: OFpPGSKG
+```
+
 Restart Klipper while the printer is idle. In OrcaSlicer, run
 **Synchronize filament list from AMS** with **Filament & Color** selected.
 To inspect what Orca receives, open

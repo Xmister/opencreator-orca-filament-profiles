@@ -53,6 +53,24 @@ class OrcaFilamentProfilesTest(unittest.TestCase):
             self.client.send_lane_data(record)
             self.assertIs(self.published[-1], record)
 
+    def test_brand_mapping_wins_and_falls_back_to_material(self):
+        self.configure("PLA+: OFDSrzZ8\neSUN PLA+: OFqINlYj\nSUNLU PLA-SILK: OFpPGSKG")
+        self.events["afc:moonraker_connect"]()
+        for vendor, material, expected in (
+            ("eSUN", "PLA+", "OFqINlYj"),
+            (" esun ", "pla+", "OFqINlYj"),
+            ("SUNLU", "PLA-SILK", "OFpPGSKG"),
+            ("SUNLU", "PLA+", "OFDSrzZ8"),
+            ("", "PLA+", "OFDSrzZ8"),
+            (None, "PLA+", "OFDSrzZ8"),
+            ("eSUN", "PLA-SILK", None),
+            ("eSUN PLA+", "", None),
+        ):
+            with self.subTest(vendor=vendor, material=material):
+                self.client.send_lane_data({"namespace": "lane_data",
+                    "value": {"material": material, "vendor_name": vendor, "filament_id": ""}})
+                self.assertEqual(self.published[-1]["value"]["filament_id"] or None, expected)
+
     def test_connect_wraps_each_client_once(self):
         self.configure("PLA: OFJ3F2jm")
         connect = self.events["afc:moonraker_connect"]
